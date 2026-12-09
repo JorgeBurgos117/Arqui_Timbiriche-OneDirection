@@ -12,9 +12,29 @@ public class TraductorModeloJuego {
 
     private static final double RADIO_CLICK = 0.45;
 
-    private final int tamanoCelda;
-    private final int margen;
+    private final int lado;
+    private final int margenMinimo;
+    private int tamanoCelda;
+    private int margen;
     private final Map<Integer, PaletaColor> paletas = new HashMap<>();
+
+    /** lado: tamaño del área del tablero en pixeles; el tamaño de celda depende de cuántos puntos tenga. */
+    public TraductorModeloJuego(int lado, int margenMinimo) {
+        this.lado = lado;
+        this.margenMinimo = margenMinimo;
+        ajustar(2);
+    }
+
+    /** Reparte los puntos en el área y centra la cuadrícula. */
+    public void ajustar(int puntosPorLado) {
+        int n = Math.max(2, puntosPorLado);
+        tamanoCelda = (lado - 2 * margenMinimo) / (n - 1);
+        margen = (lado - tamanoCelda * (n - 1)) / 2;
+    }
+
+    public int getTamanoCelda() {
+        return tamanoCelda;
+    }
 
     public void asignarColor(int idJugador, PaletaColor paleta) {
         paletas.put(idJugador, paleta);
@@ -28,11 +48,6 @@ public class TraductorModeloJuego {
     public Color colorClaroDe(Jugador jugador) { // puntos posibles
         PaletaColor p = jugador == null ? null : paletas.get(jugador.getId());
         return p == null ? Color.LIGHT_GRAY : p.getPastel();
-    }
-
-    public TraductorModeloJuego(int tamanoCelda, int margen) {
-        this.tamanoCelda = tamanoCelda;
-        this.margen = margen;
     }
 
     //Fila del punto más cercano al clic, o -1 si el clic no cayó cerca de ningún punto.

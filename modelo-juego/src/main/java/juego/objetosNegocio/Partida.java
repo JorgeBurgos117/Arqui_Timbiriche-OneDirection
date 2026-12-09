@@ -15,6 +15,7 @@ public class Partida {
     private PuntoSeleccionado puntoSeleccionado;
     private String motivoRechazo;
     private String jugadorRechazado;
+    private String motivoFin;
 
     public Partida(Tablero tablero, List<Jugador> jugadores) {
         if (jugadores.isEmpty()) {
@@ -29,7 +30,7 @@ public class Partida {
 
     public boolean seleccionarPunto(int fila, int columna, String nombreJugador) {
         if (!esTurnoDe(nombreJugador)) {
-            return rechazar(nombreJugador, "No es el turno de " + nombreJugador);
+            return rechazar(nombreJugador, "No es tu turno");
         }
         Punto punto = tablero.getPunto(fila, columna);
         if (punto == null) {
@@ -52,7 +53,7 @@ public class Partida {
 
     public boolean jugarLinea(int fila, int columna, String nombreJugador) {
         if (!esTurnoDe(nombreJugador)) {
-            return rechazar(nombreJugador, "No es el turno de " + nombreJugador);
+            return rechazar(nombreJugador, "No es tu turno");
         }
         if (puntoSeleccionado == null) {
             return rechazar(nombreJugador, "Primero hay que seleccionar un punto");
@@ -92,18 +93,27 @@ public class Partida {
         puntoSeleccionado = null;
     }
 
-    private boolean esTurnoDe(String nombreJugador) {
+    /** Termina antes de llenar el tablero (alguien abandonó o pidió terminar). */
+    public void finalizar(String motivo) {
+        if (estado == EstadoPartida.TERMINADA) {
+            return;
+        }
+        finalizar();
+        this.motivoFin = motivo;
+    }
+
+    public boolean esTurnoDe(String nombreJugador) {
         return estado == EstadoPartida.EN_CURSO
                 && jugadorActual.getNombre().equals(nombreJugador);
     }
 
-    private boolean rechazar(String nombreJugador, String motivo) {
+    public boolean rechazar(String nombreJugador, String motivo) {
         this.jugadorRechazado = nombreJugador;
         this.motivoRechazo = motivo;
         return false;
     }
 
-    private void limpiarRechazo() {
+    public void limpiarRechazo() {
         this.jugadorRechazado = null;
         this.motivoRechazo = null;
     }
@@ -142,5 +152,9 @@ public class Partida {
 
     public String getJugadorRechazado() {
         return jugadorRechazado;
+    }
+
+    public String getMotivoFin() {
+        return motivoFin;
     }
 }

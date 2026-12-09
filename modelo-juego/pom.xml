@@ -11,4 +11,11 @@
     </parent>
 
     <artifactId>modelo-juego</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>blackboard</artifactId>
+        </dependency>
+    </dependencies>
 </project>

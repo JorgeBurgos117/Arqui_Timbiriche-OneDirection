@@ -1,5 +1,7 @@
 package vista.juego;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +49,11 @@ public class VistaJugadores implements IObservadorPresentacion {
                     pintarJugadores();
                 }
             }
-            case PARTIDA_TERMINADA -> mostrarFin();
+            case PARTIDA_TERMINADA -> {
+                if (paneles.get(Ubicacion.SUR).isShowing()) {
+                    mostrarFin();
+                }
+            }
             default -> { }
         }
     }
@@ -71,8 +77,23 @@ public class VistaJugadores implements IObservadorPresentacion {
     }
 
     private void mostrarFin() {
-        StringBuilder texto = new StringBuilder("La partida terminó.\n\n");
-        for (JugadorDTO j : jugadores) {
+        List<JugadorDTO> posiciones = new ArrayList<>(jugadores);
+        posiciones.sort(Comparator.comparingInt(JugadorDTO::getPuntaje).reversed());
+
+        StringBuilder texto = new StringBuilder("La partida terminó.\n");
+        String motivo = modelo.getMensajeAdvertencia();
+        if (motivo != null) {
+            texto.append(motivo).append(".\n");
+        }
+        texto.append('\n');
+        if (posiciones.isEmpty()) {
+            texto.append("No hubo jugadores.");
+        } else if (posiciones.size() > 1 && posiciones.get(0).getPuntaje() == posiciones.get(1).getPuntaje()) {
+            texto.append("¡Empate!\n\n");
+        } else {
+            texto.append("Ganador: ").append(posiciones.get(0).getNombre()).append("\n\n");
+        }
+        for (JugadorDTO j : posiciones) {
             texto.append(j.getNombre()).append(": ").append(j.getPuntaje()).append(" puntos\n");
         }
         JOptionPane.showMessageDialog(paneles.get(Ubicacion.SUR), texto.toString(),

@@ -40,8 +40,10 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
         this.jugadorLocal = jugadorLocal;
     }
 
-    // Lo llama el Ensamblador al inicio: encola todos los puntos en gris y los jugadores.
+    // Al iniciar la partida: todos los puntos en gris y los jugadores.
     public synchronized void cargarEstadoInicial() {
+        colaFiguras.clear();
+        puntosResaltados.clear();
         for (int f = 0; f < consultaJuego.getFilas(); f++) {
             for (int c = 0; c < consultaJuego.getColumnas(); c++) {
                 colaFiguras.add(traductor.aFiguraPunto(new Punto(f, c), COLOR_NEUTRO));
@@ -57,6 +59,21 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
     @Override
     public synchronized void actualizar(EventoModelo evento) {
         switch (evento) {
+            case SALA_ACTUALIZADA -> {
+                asignarColores();
+                encolarJugadores();
+                notificarObservadores(EventoPresentacion.SALA_ACTUALIZADA);
+            }
+            case UNION_RECHAZADA -> {
+                mensajeAdvertencia = consultaJuego.getMotivoRechazo();
+                notificarObservadores(EventoPresentacion.UNION_RECHAZADA);
+            }
+            case PARTIDA_INICIADA -> {
+                asignarColores();
+                traductor.ajustar(Math.max(consultaJuego.getFilas(), consultaJuego.getColumnas()));
+                notificarObservadores(EventoPresentacion.PARTIDA_INICIADA);
+                cargarEstadoInicial();
+            }
             case SELECCION_CAMBIADA -> {
                 encolarSeleccion();
                 notificarObservadores(EventoPresentacion.FIGURAS_ACTUALIZADAS);
@@ -75,7 +92,10 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
                 }
             }
             case PARTIDA_TERMINADA -> {
+                apagarResaltados();
+                mensajeAdvertencia = consultaJuego.getMotivoFin();   // null si se llenó el tablero
                 encolarJugadores();
+                notificarObservadores(EventoPresentacion.FIGURAS_ACTUALIZADAS);
                 notificarObservadores(EventoPresentacion.JUGADORES_ACTUALIZADOS);
                 notificarObservadores(EventoPresentacion.PARTIDA_TERMINADA);
             }
@@ -83,6 +103,15 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
     }
 
     // ===================== encolar =====================
+
+    // Cada jugador tiene el color de su lugar en la sala (igual en todas las computadoras)
+    private void asignarColores() {
+        List<Jugador> todos = consultaJuego.getJugadores();
+        for (int k = 0; k < todos.size(); k++) {
+            traductor.asignarColor(todos.get(k).getId(),
+                    PaletaColor.DISPONIBLES.get(k % PaletaColor.DISPONIBLES.size()));
+        }
+    }
 
     private void encolarSeleccion() {
         apagarResaltados();
@@ -92,7 +121,7 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
         }
         Jugador actual = consultaJuego.getJugadorActual();
         Color fuerte = traductor.colorDe(actual); // punto seleccionado
-        Color claro  = traductor.colorClaroDe(actual); // puntos posibles
+        Color claro = traductor.colorClaroDe(actual); // puntos posibles
 
         colaFiguras.add(traductor.aFiguraPunto(sel.getPunto(), fuerte));
         puntosResaltados.add(sel.getPunto());
@@ -105,6 +134,9 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
     private void encolarJugada() {
         apagarResaltados();
         Jugada jugada = consultaJuego.getUltimaJugada();
+        if (jugada == null) {
+            return;
+        }
         colaFiguras.add(traductor.aFiguraLinea(jugada.getLinea()));
         for (Cuadro cuadro : jugada.getCuadrosCompletados()) {
             colaFiguras.add(traductor.aFiguraCuadro(cuadro));
@@ -113,7 +145,7 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
 
     private void encolarJugadores() {
         // De los jugadores solo importa la foto más reciente: si la vista todavía no sacó
-        // la anterior (por ejemplo JUGADA_REALIZADA y PARTIDA_TERMINADA seguidas), se descarta.
+        // la anterior, se descarta.
         colaJugadores.clear();
         Jugador actual = consultaJuego.getJugadorActual();
         List<Jugador> todos = consultaJuego.getJugadores();
@@ -130,7 +162,7 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
         }
     }
 
-    // Regresa a gris los puntos que estaban resaltados (misma clave = la vista los reemplaza). 
+    // Regresa a gris los puntos que estaban resaltados (misma clave = la vista los reemplaza).
     private void apagarResaltados() {
         for (Punto p : puntosResaltados) {
             colaFiguras.add(traductor.aFiguraPunto(p, COLOR_NEUTRO));
@@ -141,23 +173,23 @@ public class ReceptorMovimientos implements IObservadorModeloJuego {
     // ===================== lo piden las vistas (por la fachada) =====================
 
     public synchronized List<FiguraDTO> sacarFiguras() {
-        List<FiguraDTO> lista = new ArrayList<>();
-        while (!colaFiguras.isEmpty()) {
-            lista.add(colaFiguras.poll());
-        }
+        List<FiguraDTO> lista = new ArrayList<>(colaFiguras);
+        colaFiguras.clear();
         return lista;
     }
 
     public synchronized List<JugadorDTO> sacarJugadores() {
-        List<JugadorDTO> lista = new ArrayList<>();
-        while (!colaJugadores.isEmpty()) {
-            lista.add(colaJugadores.poll());
-        }
+        List<JugadorDTO> lista = new ArrayList<>(colaJugadores);
+        colaJugadores.clear();
         return lista;
     }
 
     public synchronized String getMensajeAdvertencia() {
         return mensajeAdvertencia;
+    }
+
+    public synchronized int getTamanoCelda() {
+        return traductor.getTamanoCelda();
     }
 
     public void agregarObservador(IObservadorPresentacion observador) {

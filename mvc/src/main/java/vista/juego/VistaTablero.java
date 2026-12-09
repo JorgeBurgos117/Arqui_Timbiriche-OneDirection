@@ -29,7 +29,7 @@ import vista.util.Tonos;
 public class VistaTablero extends JPanel implements IObservadorPresentacion {
 
     private final IConsultaModeloPresentacion modelo;
-    private final int tamanoCelda;   // distancia entre puntos, para que grosores y tamaños sean proporcionales
+    private int tamanoCelda;         // distancia entre puntos, para que grosores y tamaños sean proporcionales
     private final int lado;          // tamaño "original" del tablero en pixeles (el que usa el traductor)
     private ControlEjercerTurno controlador;
 
@@ -67,14 +67,23 @@ public class VistaTablero extends JPanel implements IObservadorPresentacion {
     @Override
     public void actualizar(EventoPresentacion evento) {
         switch (evento) {
+            case PARTIDA_INICIADA -> {
+                tamanoCelda = modelo.getTamanoCelda();
+                figuras.clear();
+                repaint();
+            }
             case FIGURAS_ACTUALIZADAS -> {
                 for (FiguraDTO figura : modelo.getFiguras()) {   // saca lo que hay en la cola
                     figuras.put(figura.getClave(), figura);
                 }
                 repaint();
             }
-            case ADVERTENCIA -> JOptionPane.showMessageDialog(this, modelo.getMensajeAdvertencia(),
-                    Styles.TITULO_VENTANA, JOptionPane.WARNING_MESSAGE);
+            case ADVERTENCIA -> {
+                if (isShowing()) {   // en la sala de espera las advertencias las muestra FrmSala
+                    JOptionPane.showMessageDialog(this, modelo.getMensajeAdvertencia(),
+                            Styles.TITULO_VENTANA, JOptionPane.WARNING_MESSAGE);
+                }
+            }
             default -> { }   // jugadores y fin de partida los atiende VistaJugadores
         }
     }

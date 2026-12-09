@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/mensajeria/mensajeria.iml" filepath="$PROJECT_DIR$/mensajeria/mensajeria.iml" />
+      <module fileurl="file://$PROJECT_DIR$/red/red.iml" filepath="$PROJECT_DIR$/red/red.iml" />
+      <module fileurl="file://$PROJECT_DIR$/red-api/red-api.iml" filepath="$PROJECT_DIR$/red-api/red-api.iml" />
+    </modules>
+  </component>
+</project>
