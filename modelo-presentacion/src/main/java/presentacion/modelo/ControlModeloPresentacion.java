@@ -40,6 +40,18 @@ public class ControlModeloPresentacion {
         }
     }
 
+    public void solicitarInicio() {
+        operacionesJuego.solicitarInicio(jugadorLocal);
+    }
+
+    public void solicitarTerminar() {
+        operacionesJuego.solicitarTerminar(jugadorLocal);
+    }
+
+    public void abandonarPartida() {
+        operacionesJuego.abandonarPartida(jugadorLocal);
+    }
+
     public boolean esMiTurno() {
         Jugador actual = consultaJuego.getJugadorActual();
         return actual != null && actual.getNombre().equals(jugadorLocal);

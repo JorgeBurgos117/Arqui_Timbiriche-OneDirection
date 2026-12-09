@@ -1,10 +1,17 @@
 package vista.juego;
 
+import controlador.ControlPartida;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.LayoutManager;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import vista.util.Styles;
 import vista.util.Ubicacion;
@@ -12,9 +19,20 @@ import vista.util.Ubicacion;
 /** Ventana de UN jugador: el tablero al centro y los jugadores alrededor. */
 public class FrmJuego extends JFrame {
 
-    public FrmJuego(String nombreJugador, VistaTablero vistaTablero, VistaJugadores vistaJugadores) {
+    private final ControlPartida controlPartida;
+
+    public FrmJuego(String nombreJugador, VistaTablero vistaTablero, VistaJugadores vistaJugadores,
+                    ControlPartida controlPartida) {
         super(Styles.TITULO_VENTANA + " - " + nombreJugador);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        this.controlPartida = controlPartida;
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                abandonar();
+            }
+        });
+        setJMenuBar(crearMenu());
 
         JPanel contenido = new JPanel(new DistribucionJuego(vistaTablero, vistaJugadores));
         contenido.setBackground(Styles.COLOR_FONDO);
@@ -25,12 +43,41 @@ public class FrmJuego extends JFrame {
         setContentPane(contenido);
     }
 
-    /** indice: para que las ventanas de cada jugador no salgan una encima de otra. */
-    public void mostrar(int indice) {
+    public void mostrar() {
         pack();
-        setMinimumSize(new Dimension(420, 440));   // para que no se pueda hacer tan chica que ya no se vea nada
-        setLocation(40 + indice * 60, 20 + indice * 40);
+        setMinimumSize(new Dimension(420, 460));   // para que no se pueda hacer tan chica que ya no se vea nada
+        setLocationRelativeTo(null);
         setVisible(true);
+    }
+
+    private JMenuBar crearMenu() {
+        JMenuItem terminar = new JMenuItem("Terminar partida");
+        terminar.addActionListener(e -> {
+            if (confirmar("¿Terminar la partida para todos los jugadores?")) {
+                controlPartida.solicitarTerminar();
+            }
+        });
+        JMenuItem abandonar = new JMenuItem("Abandonar partida");
+        abandonar.addActionListener(e -> abandonar());
+
+        JMenu menu = new JMenu("Partida");
+        menu.add(terminar);
+        menu.add(abandonar);
+        JMenuBar barra = new JMenuBar();
+        barra.add(menu);
+        return barra;
+    }
+
+    private void abandonar() {
+        if (confirmar("¿Salir de la partida?")) {
+            setVisible(false);
+            controlPartida.abandonarPartida();
+        }
+    }
+
+    private boolean confirmar(String pregunta) {
+        return JOptionPane.showConfirmDialog(this, pregunta, Styles.TITULO_VENTANA,
+                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
     /**

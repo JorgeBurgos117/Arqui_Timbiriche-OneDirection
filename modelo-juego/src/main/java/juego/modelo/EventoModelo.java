@@ -1,6 +1,9 @@
 package juego.modelo;
 
 public enum EventoModelo {
+    SALA_ACTUALIZADA,
+    UNION_RECHAZADA,
+    PARTIDA_INICIADA,
     SELECCION_CAMBIADA,
     JUGADA_REALIZADA,
     JUGADA_INVALIDA,

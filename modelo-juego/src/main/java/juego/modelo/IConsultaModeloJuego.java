@@ -6,7 +6,6 @@ import java.util.List;
 
 public interface IConsultaModeloJuego {
 
-
     int getFilas();
     int getColumnas();
     List<Linea> getLineasMarcadas();
@@ -18,5 +17,6 @@ public interface IConsultaModeloJuego {
     EstadoPartida getEstadoPartida();
     String getMotivoRechazo();
     String getJugadorRechazado();
+    String getMotivoFin();
 
 }

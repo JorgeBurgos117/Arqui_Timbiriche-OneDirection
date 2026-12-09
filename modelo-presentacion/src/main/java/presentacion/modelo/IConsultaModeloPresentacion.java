@@ -11,6 +11,7 @@ public interface IConsultaModeloPresentacion {
     List<JugadorDTO> getJugadores();
     String getMensajeAdvertencia();
     boolean esMiTurno();
+    int getTamanoCelda();
     void agregarObservador(IObservadorPresentacion observador);
     void eliminarObservador(IObservadorPresentacion observador);
 }

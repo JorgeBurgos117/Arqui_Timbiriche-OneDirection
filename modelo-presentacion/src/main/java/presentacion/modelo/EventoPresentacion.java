@@ -1,6 +1,9 @@
 package presentacion.modelo;
 
 public enum EventoPresentacion {
+    SALA_ACTUALIZADA,
+    UNION_RECHAZADA,
+    PARTIDA_INICIADA,
     FIGURAS_ACTUALIZADAS,
     JUGADORES_ACTUALIZADOS,
     ADVERTENCIA,

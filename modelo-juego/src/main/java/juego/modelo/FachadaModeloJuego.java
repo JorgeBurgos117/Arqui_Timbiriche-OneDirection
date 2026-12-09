@@ -33,6 +33,29 @@ public class FachadaModeloJuego extends SujetoObservado
     }
 
     @Override
+    public void solicitarInicio(String nombreJugador) {
+        // Esta fachada se crea con la partida ya iniciada
+    }
+
+    @Override
+    public synchronized void solicitarTerminar(String nombreJugador) {
+        terminar(nombreJugador + " terminó la partida");
+    }
+
+    @Override
+    public synchronized void abandonarPartida(String nombreJugador) {
+        terminar(nombreJugador + " abandonó la partida");
+    }
+
+    private void terminar(String motivo) {
+        if (partida.getEstado() == EstadoPartida.TERMINADA) {
+            return;
+        }
+        partida.finalizar(motivo);
+        notificarObservadores(EventoModelo.PARTIDA_TERMINADA);
+    }
+
+    @Override
     public synchronized int getFilas() {
         return partida.getTablero().getFilas();
     }
@@ -85,5 +108,10 @@ public class FachadaModeloJuego extends SujetoObservado
     @Override
     public synchronized String getJugadorRechazado() {
         return partida.getJugadorRechazado();
+    }
+
+    @Override
+    public synchronized String getMotivoFin() {
+        return partida.getMotivoFin();
     }
 }
