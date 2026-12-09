@@ -6,9 +6,13 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="red" />
+        <module name="blackboard" />
+        <module name="mensajeria" />
         <module name="modelo-presentacion" />
-        <module name="modelo-juego" />
+        <module name="red-api" />
         <module name="mvc" />
+        <module name="modelo-juego" />
       </profile>
     </annotationProcessing>
   </component>
